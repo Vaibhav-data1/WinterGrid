@@ -1,0 +1,13 @@
+[project]
+name = "wintergrid-api"
+version = "1.0.0"
+description = "Explainable winter relief operations"
+requires-python = ">=3.12"
+dependencies = ["fastapi>=0.115,<1", "uvicorn>=0.34,<1", "pydantic>=2.10,<3", "mangum>=0.19,<1", "boto3>=1.36,<2", "httpx>=0.28,<1", "networkx>=3.4,<4"]
+
+[dependency-groups]
+dev = ["pytest>=8.3,<10"]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
