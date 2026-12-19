@@ -8,6 +8,14 @@ WinterGrid is a functional humanitarian logistics demonstration for coordinating
 
 > **Synthetic demonstration:** all 12 shelters, four warehouses, two collection points, populations, inventory and initial weather are fictional. Approximate locations are around Gwalior, India. Risk scores are logistics heuristics, not medically validated advice or a guarantee of safety. No AWS resources have been deployed.
 
+## Feature-freeze audit
+
+**Controlled synthetic demo: verified locally. Public production / real relief decisions: NO-GO.** The audit passed 46 backend tests, 6 browser tests, TypeScript/Vite build and SAM lint/build. Real AWS/Amplify deployment, Windows/container execution and live external data remain unverified. No cloud resources were deployed.
+
+Read the [audit and remaining blockers](docs/preproduction-audit.md), [five-scenario numerical benchmark](docs/algorithm-benchmark.md), [complete Windows 11 walkthrough](docs/windows-deployment.md), [configuration reference](docs/required-configuration.md) and [cost assumptions](docs/aws-costs.md).
+
+The optimizer improves pooled risk-weighted coverage in these five synthetic cases but can reduce coverage at particular high-risk shelters: Purani Chhawani receives 24.48% versus baseline 38.81%. Neither transport proxy is a driving route or safety guarantee. Donation/request retries now have bounded same-key replay protection; expired/unkeyed/reloaded uncertain requests still require reconciliation.
+
 ## Run locally
 
 Requires Python 3.12, Node.js 22+ and uv. From the repository root:

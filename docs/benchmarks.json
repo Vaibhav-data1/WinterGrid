@@ -1,0 +1,392 @@
+[
+  {
+    "scenario": "normal_demo",
+    "parameters": {},
+    "method": "optimized",
+    "demand_units": 2313,
+    "allocated_units": 1350,
+    "demand_satisfaction_pct": 58.37,
+    "risk_weighted_coverage_pct": 58.27,
+    "high_risk_shelters": 9,
+    "high_risk_coverage_pct": 57.89,
+    "unit_km": 2881.22,
+    "one_way_unique_leg_km": 32.134,
+    "remaining_inventory_units": 0,
+    "remaining_by_warehouse": {
+      "w1": {
+        "blankets": 0,
+        "winter_kits": 0,
+        "food_packs": 0
+      },
+      "w2": {
+        "blankets": 0,
+        "winter_kits": 0,
+        "food_packs": 0
+      },
+      "w3": {
+        "blankets": 0,
+        "winter_kits": 0,
+        "food_packs": 0
+      },
+      "w4": {
+        "blankets": 0,
+        "winter_kits": 0,
+        "food_packs": 0
+      }
+    },
+    "objective": 1785.744
+  },
+  {
+    "scenario": "normal_demo",
+    "parameters": {},
+    "method": "baseline",
+    "demand_units": 2313,
+    "allocated_units": 1350,
+    "demand_satisfaction_pct": 58.37,
+    "risk_weighted_coverage_pct": 57.07,
+    "high_risk_shelters": 9,
+    "high_risk_coverage_pct": 54.89,
+    "unit_km": 4236.12,
+    "one_way_unique_leg_km": 158.666,
+    "remaining_inventory_units": 0,
+    "remaining_by_warehouse": {
+      "w1": {
+        "blankets": 0,
+        "winter_kits": 0,
+        "food_packs": 0
+      },
+      "w2": {
+        "blankets": 0,
+        "winter_kits": 0,
+        "food_packs": 0
+      },
+      "w3": {
+        "blankets": 0,
+        "winter_kits": 0,
+        "food_packs": 0
+      },
+      "w4": {
+        "blankets": 0,
+        "winter_kits": 0,
+        "food_packs": 0
+      }
+    },
+    "objective": 1536.782
+  },
+  {
+    "scenario": "stock_shortage_50pct",
+    "parameters": {
+      "shortage_pct": 50
+    },
+    "method": "optimized",
+    "demand_units": 2313,
+    "allocated_units": 672,
+    "demand_satisfaction_pct": 29.05,
+    "risk_weighted_coverage_pct": 29.13,
+    "high_risk_shelters": 9,
+    "high_risk_coverage_pct": 29.6,
+    "unit_km": 1595.1,
+    "one_way_unique_leg_km": 42.246,
+    "remaining_inventory_units": 0,
+    "remaining_by_warehouse": {
+      "w1": {
+        "blankets": 0,
+        "winter_kits": 0,
+        "food_packs": 0
+      },
+      "w2": {
+        "blankets": 0,
+        "winter_kits": 0,
+        "food_packs": 0
+      },
+      "w3": {
+        "blankets": 0,
+        "winter_kits": 0,
+        "food_packs": 0
+      },
+      "w4": {
+        "blankets": 0,
+        "winter_kits": 0,
+        "food_packs": 0
+      }
+    },
+    "objective": 869.345
+  },
+  {
+    "scenario": "stock_shortage_50pct",
+    "parameters": {
+      "shortage_pct": 50
+    },
+    "method": "baseline",
+    "demand_units": 2313,
+    "allocated_units": 672,
+    "demand_satisfaction_pct": 29.05,
+    "risk_weighted_coverage_pct": 27.95,
+    "high_risk_shelters": 9,
+    "high_risk_coverage_pct": 25.01,
+    "unit_km": 1874.25,
+    "one_way_unique_leg_km": 163.372,
+    "remaining_inventory_units": 0,
+    "remaining_by_warehouse": {
+      "w1": {
+        "blankets": 0,
+        "winter_kits": 0,
+        "food_packs": 0
+      },
+      "w2": {
+        "blankets": 0,
+        "winter_kits": 0,
+        "food_packs": 0
+      },
+      "w3": {
+        "blankets": 0,
+        "winter_kits": 0,
+        "food_packs": 0
+      },
+      "w4": {
+        "blankets": 0,
+        "winter_kits": 0,
+        "food_packs": 0
+      }
+    },
+    "objective": 782.728
+  },
+  {
+    "scenario": "cold_wave_minus_8c",
+    "parameters": {
+      "temperature_drop": 8
+    },
+    "method": "optimized",
+    "demand_units": 2313,
+    "allocated_units": 1350,
+    "demand_satisfaction_pct": 58.37,
+    "risk_weighted_coverage_pct": 58.38,
+    "high_risk_shelters": 10,
+    "high_risk_coverage_pct": 59.72,
+    "unit_km": 2881.22,
+    "one_way_unique_leg_km": 32.134,
+    "remaining_inventory_units": 0,
+    "remaining_by_warehouse": {
+      "w1": {
+        "blankets": 0,
+        "winter_kits": 0,
+        "food_packs": 0
+      },
+      "w2": {
+        "blankets": 0,
+        "winter_kits": 0,
+        "food_packs": 0
+      },
+      "w3": {
+        "blankets": 0,
+        "winter_kits": 0,
+        "food_packs": 0
+      },
+      "w4": {
+        "blankets": 0,
+        "winter_kits": 0,
+        "food_packs": 0
+      }
+    },
+    "objective": 1923.699
+  },
+  {
+    "scenario": "cold_wave_minus_8c",
+    "parameters": {
+      "temperature_drop": 8
+    },
+    "method": "baseline",
+    "demand_units": 2313,
+    "allocated_units": 1350,
+    "demand_satisfaction_pct": 58.37,
+    "risk_weighted_coverage_pct": 57.31,
+    "high_risk_shelters": 10,
+    "high_risk_coverage_pct": 56.85,
+    "unit_km": 4236.12,
+    "one_way_unique_leg_km": 158.666,
+    "remaining_inventory_units": 0,
+    "remaining_by_warehouse": {
+      "w1": {
+        "blankets": 0,
+        "winter_kits": 0,
+        "food_packs": 0
+      },
+      "w2": {
+        "blankets": 0,
+        "winter_kits": 0,
+        "food_packs": 0
+      },
+      "w3": {
+        "blankets": 0,
+        "winter_kits": 0,
+        "food_packs": 0
+      },
+      "w4": {
+        "blankets": 0,
+        "winter_kits": 0,
+        "food_packs": 0
+      }
+    },
+    "objective": 1677.197
+  },
+  {
+    "scenario": "demand_plus_50pct",
+    "parameters": {
+      "demand_increase_pct": 50
+    },
+    "method": "optimized",
+    "demand_units": 3480,
+    "allocated_units": 1350,
+    "demand_satisfaction_pct": 38.79,
+    "risk_weighted_coverage_pct": 38.72,
+    "high_risk_shelters": 9,
+    "high_risk_coverage_pct": 39.55,
+    "unit_km": 2779.17,
+    "one_way_unique_leg_km": 32.103,
+    "remaining_inventory_units": 0,
+    "remaining_by_warehouse": {
+      "w1": {
+        "blankets": 0,
+        "winter_kits": 0,
+        "food_packs": 0
+      },
+      "w2": {
+        "blankets": 0,
+        "winter_kits": 0,
+        "food_packs": 0
+      },
+      "w3": {
+        "blankets": 0,
+        "winter_kits": 0,
+        "food_packs": 0
+      },
+      "w4": {
+        "blankets": 0,
+        "winter_kits": 0,
+        "food_packs": 0
+      }
+    },
+    "objective": 1829.296
+  },
+  {
+    "scenario": "demand_plus_50pct",
+    "parameters": {
+      "demand_increase_pct": 50
+    },
+    "method": "baseline",
+    "demand_units": 3480,
+    "allocated_units": 1350,
+    "demand_satisfaction_pct": 38.79,
+    "risk_weighted_coverage_pct": 37.67,
+    "high_risk_shelters": 9,
+    "high_risk_coverage_pct": 34.43,
+    "unit_km": 3944.79,
+    "one_way_unique_leg_km": 162.472,
+    "remaining_inventory_units": 0,
+    "remaining_by_warehouse": {
+      "w1": {
+        "blankets": 0,
+        "winter_kits": 0,
+        "food_packs": 0
+      },
+      "w2": {
+        "blankets": 0,
+        "winter_kits": 0,
+        "food_packs": 0
+      },
+      "w3": {
+        "blankets": 0,
+        "winter_kits": 0,
+        "food_packs": 0
+      },
+      "w4": {
+        "blankets": 0,
+        "winter_kits": 0,
+        "food_packs": 0
+      }
+    },
+    "objective": 1593.128
+  },
+  {
+    "scenario": "warehouse_w1_unavailable",
+    "parameters": {
+      "unavailable_warehouses": [
+        "w1"
+      ]
+    },
+    "method": "optimized",
+    "demand_units": 2313,
+    "allocated_units": 925,
+    "demand_satisfaction_pct": 39.99,
+    "risk_weighted_coverage_pct": 40.09,
+    "high_risk_shelters": 9,
+    "high_risk_coverage_pct": 41.45,
+    "unit_km": 2222.67,
+    "one_way_unique_leg_km": 35.267,
+    "remaining_inventory_units": 425,
+    "remaining_by_warehouse": {
+      "w1": {
+        "blankets": 180,
+        "winter_kits": 85,
+        "food_packs": 160
+      },
+      "w2": {
+        "blankets": 0,
+        "winter_kits": 0,
+        "food_packs": 0
+      },
+      "w3": {
+        "blankets": 0,
+        "winter_kits": 0,
+        "food_packs": 0
+      },
+      "w4": {
+        "blankets": 0,
+        "winter_kits": 0,
+        "food_packs": 0
+      }
+    },
+    "objective": 1192.645
+  },
+  {
+    "scenario": "warehouse_w1_unavailable",
+    "parameters": {
+      "unavailable_warehouses": [
+        "w1"
+      ]
+    },
+    "method": "baseline",
+    "demand_units": 2313,
+    "allocated_units": 925,
+    "demand_satisfaction_pct": 39.99,
+    "risk_weighted_coverage_pct": 38.74,
+    "high_risk_shelters": 9,
+    "high_risk_coverage_pct": 35.69,
+    "unit_km": 3083.13,
+    "one_way_unique_leg_km": 118.008,
+    "remaining_inventory_units": 425,
+    "remaining_by_warehouse": {
+      "w1": {
+        "blankets": 180,
+        "winter_kits": 85,
+        "food_packs": 160
+      },
+      "w2": {
+        "blankets": 0,
+        "winter_kits": 0,
+        "food_packs": 0
+      },
+      "w3": {
+        "blankets": 0,
+        "winter_kits": 0,
+        "food_packs": 0
+      },
+      "w4": {
+        "blankets": 0,
+        "winter_kits": 0,
+        "food_packs": 0
+      }
+    },
+    "objective": 1012.007
+  }
+]

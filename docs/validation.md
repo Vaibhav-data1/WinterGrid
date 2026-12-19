@@ -1,5 +1,7 @@
 # Validation record
 
+**Current feature-freeze audit: 46 backend tests and 6 browser tests passed.** See the final audit update below and [preproduction-audit.md](preproduction-audit.md). The initial table and publication record describe the earlier implementation commit.
+
 Validated on Linux x86_64 with Python 3.12.14, Node.js 24.22.3, npm 11.19.1, and the committed dependency lockfiles. This is current-instance evidence; it does not claim Windows execution, publication, or live AWS deployment.
 
 | Check | Result |
@@ -49,3 +51,12 @@ Before the publication commit, the complete 50-file repository manifest was insp
 Gitleaks 8.30.1 (release archive SHA-256 verified against the upstream checksum manifest) found no secrets in the staged changes or existing Git history, with redacted output and inline suppression disabled. The only environment sample included is `.env.example`, containing non-secret defaults and comments; actual `.env` files, local overrides, private keys, AWS configuration, databases, dependency directories, build outputs and test/cache artifacts are excluded. Ignore rules were checked against representative local/generated paths.
 
 Final publication checks passed: 37 backend tests, 2 browser tests, TypeScript/Vite production build, Ruff checks, SAM lint/build, documentation link checks and `git diff --cached --check`. No application features were added during publication preparation and no infrastructure was deployed. The previously documented external integration and production limitations still apply.
+
+
+## Feature-freeze audit update (supersedes earlier test counts)
+
+On `codex/wintergrid-preproduction-audit`, 46 backend tests and 6 browser tests passed, together with explicit TypeScript checks, production Vite build, Ruff, SAM lint/build and isolated built-artifact HTTP API event invocation. Regression tests include keyed/concurrent donation replay, uncertain browser response retries, failed post-write refresh truthfulness, connection closure, nonfinite inputs, CORS and real CSV/map interactions. Original implementation/publication results above describe their earlier commits and remain historical evidence.
+
+The latest package was measured at 44,235,649 uncompressed bytes and 24,546,004 ZIP bytes, with no bytecode artifacts; ELF x86_64 native dependency and Linux CPython 3.12 wheel selection were checked. Measurement details: [lambda-package-audit.json](lambda-package-audit.json). Five repeated deterministic cases: [algorithm-benchmark.md](algorithm-benchmark.md) and [benchmarks.json](benchmarks.json). Fresh weather/tile requests remained proxy-denied (403 CONNECT); provider responses were not obtained.
+
+No Windows execution, Docker/SAM local emulation, real DynamoDB concurrency, deployed Lambda/CORS/Amplify validation, load test or real pricing quote is claimed. See the [full audit](preproduction-audit.md), [Windows owner guide](windows-deployment.md) and [cost assumptions](aws-costs.md).

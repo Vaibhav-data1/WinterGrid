@@ -221,3 +221,33 @@ def test_shelter_population_capacity_validation():
     data["capacity"] = data["people"] - 1
     with pytest.raises(ValidationError):
         type(state.shelters[0]).model_validate(data)
+
+
+def test_sqlite_connections_close(tmp_path):
+    import sqlite3
+
+    repo = SQLiteRepository(tmp_path / "closed.db")
+    with repo.connect() as connection:
+        assert connection.execute("SELECT 1").fetchone()[0] == 1
+    with pytest.raises(sqlite3.ProgrammingError):
+        connection.execute("SELECT 1")
+
+
+def test_nonfinite_total_weight_rejected():
+    with pytest.raises(ValueError):
+        score(seed().shelters[0], {k: 1e308 for k in DEFAULT_WEIGHTS})
+
+
+def test_benchmark_repeatability_and_constraints():
+    from benchmarks import benchmarks
+
+    rows = benchmarks()
+    assert len(rows) == 10
+    assert rows == benchmarks()
+    assert {r["scenario"] for r in rows} == {
+        "normal_demo",
+        "stock_shortage_50pct",
+        "cold_wave_minus_8c",
+        "demand_plus_50pct",
+        "warehouse_w1_unavailable",
+    }

@@ -22,6 +22,7 @@ def score(s: Shelter, weights: dict[str, float] | None = None) -> dict:
     if (
         set(weights) != set(DEFAULT_WEIGHTS)
         or any(not isfinite(v) or v < 0 for v in weights.values())
+        or not isfinite(sum(weights.values()))
         or sum(weights.values()) <= 0
     ):
         raise ValueError(

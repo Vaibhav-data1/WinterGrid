@@ -1,5 +1,7 @@
 # Local development
 
+For a complete beginner on Windows 11, use the [end-to-end Windows walkthrough](windows-deployment.md), including pinned installations and manual AWS cleanup.
+
 Prerequisites: Python 3.12, Node.js 22+ (validated with Node 24), npm, and [uv](https://docs.astral.sh/uv/). Dependencies are pinned in `backend/uv.lock` and `frontend/package-lock.json`. Internet is required for initial installation. After installation, the synthetic local workflow works without AWS or external services; maps and live weather are optional network features.
 
 ## Linux / macOS

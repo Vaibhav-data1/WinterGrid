@@ -4,10 +4,11 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI, Depends, Header, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
+from fastapi.exceptions import RequestValidationError
 from mangum import Mangum
 from .repository import repository, Conflict, NotFound
 from .models import Donation, Request, Commit, Scenario, MissionUpdate
-from .service import analysis, simulate, commit, find, now
+from .service import analysis, simulate, commit, find, now, once
 from .weather import fetch_weather
 
 
@@ -31,7 +32,7 @@ def create_app(repo=None):
             "WINTERGRID_CORS", "http://localhost:5173,http://localhost:3000"
         ).split(","),
         allow_methods=["GET", "POST", "PATCH"],
-        allow_headers=["Content-Type", "X-API-Key"],
+        allow_headers=["Content-Type", "X-API-Key", "Idempotency-Key"],
     )
 
     def get_repo():
@@ -43,8 +44,27 @@ def create_app(repo=None):
         key = os.getenv("WINTERGRID_API_KEY")
         if os.getenv("WINTERGRID_REPOSITORY") == "dynamodb" and not key:
             raise HTTPException(503, "Cloud authentication is not configured")
-        if key and (not x_api_key or not hmac.compare_digest(x_api_key, key)):
+        if key and (
+            not x_api_key or not hmac.compare_digest(x_api_key.encode(), key.encode())
+        ):
             raise HTTPException(401, "Valid operator API key required")
+
+    @app.exception_handler(RequestValidationError)
+    async def validation_handler(request, exc):
+        # Do not echo raw inputs (including non-finite JSON floats) into JSON errors.
+        return JSONResponse(
+            status_code=422,
+            content={
+                "detail": [
+                    {
+                        "loc": list(error["loc"]),
+                        "msg": error["msg"],
+                        "type": error["type"],
+                    }
+                    for error in exc.errors()
+                ]
+            },
+        )
 
     @app.exception_handler(Conflict)
     async def conflict_handler(request, exc):
@@ -77,7 +97,13 @@ def create_app(repo=None):
         return r.mutate(lambda state: commit(state, body.version, body.method))
 
     @app.post("/api/donations", status_code=201, dependencies=[Depends(authorize)])
-    def donate(body: Donation, r=Depends(get_repo)):
+    def donate(
+        body: Donation,
+        r=Depends(get_repo),
+        idempotency_key: str | None = Header(
+            default=None, min_length=8, max_length=80, pattern=r"^[A-Za-z0-9_-]+$"
+        ),
+    ):
         def apply(state):
             w = find(state.warehouses, body.warehouse_id)
             w.stock[body.resource] = w.stock.get(body.resource, 0) + body.quantity
@@ -85,16 +111,30 @@ def create_app(repo=None):
             state.donations.append(record)
             return record
 
-        return r.mutate(apply)
+        return r.mutate(
+            lambda state: once(
+                state, idempotency_key, "donation", body.model_dump(), apply
+            )
+        )
 
     @app.post("/api/requests", status_code=201, dependencies=[Depends(authorize)])
-    def request(body: Request, r=Depends(get_repo)):
+    def request(
+        body: Request,
+        r=Depends(get_repo),
+        idempotency_key: str | None = Header(
+            default=None, min_length=8, max_length=80, pattern=r"^[A-Za-z0-9_-]+$"
+        ),
+    ):
         def apply(state):
             s = find(state.shelters, body.shelter_id)
             s.demand[body.resource] = s.demand.get(body.resource, 0) + body.quantity
-            return {"shelter_id": s.id, "demand": s.demand}
+            return {"shelter_id": s.id, "demand": dict(s.demand)}
 
-        return r.mutate(apply)
+        return r.mutate(
+            lambda state: once(
+                state, idempotency_key, "request", body.model_dump(), apply
+            )
+        )
 
     @app.patch("/api/missions/{mission_id}", dependencies=[Depends(authorize)])
     def update_mission(mission_id: str, body: MissionUpdate, r=Depends(get_repo)):

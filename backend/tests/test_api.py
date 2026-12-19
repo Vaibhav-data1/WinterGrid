@@ -205,3 +205,87 @@ def test_lambda_http_api_adapter(tmp_path, monkeypatch):
     result = handler(event, {})
     assert result["statusCode"] == 200
     assert len(json.loads(result["body"])["state"]["shelters"]) == 12
+
+
+def test_repeated_inventory_requests_are_keyed_and_atomic(client):
+    body = {"warehouse_id": "w1", "resource": "blankets", "quantity": 25}
+    headers = {"Idempotency-Key": "donation-audit-001"}
+    with ThreadPoolExecutor(2) as pool:
+        responses = list(
+            pool.map(
+                lambda _: client.post("/api/donations", json=body, headers=headers),
+                range(2),
+            )
+        )
+    assert all(r.status_code == 201 for r in responses)
+    assert responses[0].json() == responses[1].json()
+    state = client.get("/api/analysis").json()["state"]
+    assert state["warehouses"][0]["stock"]["blankets"] == 205
+    assert len(state["donations"]) == 1
+    assert (
+        client.post(
+            "/api/donations", json={**body, "quantity": 30}, headers=headers
+        ).status_code
+        == 409
+    )
+    request = {"shelter_id": "s01", "resource": "blankets", "quantity": 10}
+    initial = state["shelters"][0]["demand"]["blankets"]
+    for _ in range(2):
+        assert (
+            client.post(
+                "/api/requests",
+                json=request,
+                headers={"Idempotency-Key": "request-audit-001"},
+            ).status_code
+            == 201
+        )
+    assert (
+        client.get("/api/analysis").json()["state"]["shelters"][0]["demand"]["blankets"]
+        == initial + 10
+    )
+    assert (
+        client.post(
+            "/api/donations", json=body, headers={"Idempotency-Key": "bad"}
+        ).status_code
+        == 422
+    )
+
+
+def test_cors_exact_origin_and_idempotency_header(client):
+    response = client.options(
+        "/api/donations",
+        headers={
+            "Origin": "http://localhost:5173",
+            "Access-Control-Request-Method": "POST",
+            "Access-Control-Request-Headers": "x-api-key,idempotency-key,content-type",
+        },
+    )
+    assert response.status_code == 200
+    assert response.headers["access-control-allow-origin"] == "http://localhost:5173"
+    denied = client.options(
+        "/api/donations",
+        headers={
+            "Origin": "https://untrusted.invalid",
+            "Access-Control-Request-Method": "POST",
+        },
+    )
+    assert "access-control-allow-origin" not in denied.headers
+
+
+def test_non_ascii_operator_header_is_rejected_without_server_error(
+    client, monkeypatch
+):
+    monkeypatch.setenv("WINTERGRID_API_KEY", "ascii-test-key")
+    response = client.get("/api/analysis", headers=[(b"x-api-key", b"\xc3\xa9")])
+    assert response.status_code == 401
+
+
+@pytest.mark.parametrize(
+    "body", ['{"temperature_drop": NaN}', '{"temperature_drop": Infinity}']
+)
+def test_nonfinite_json_returns_validation_error_not_server_error(client, body):
+    response = client.post(
+        "/api/scenarios", content=body, headers={"Content-Type": "application/json"}
+    )
+    assert response.status_code == 422
+    assert response.json()["detail"]

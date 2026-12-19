@@ -131,7 +131,7 @@ def allocate(state: State, method="optimized"):
         },
         "objective": round(benefit - DISTANCE_PENALTY * unit_km, 3),
         "explanation": (
-            "Two-stage integer min-cost flow: prioritize a 25% demand floor (at least one unit) per category where feasible, then maximize risk-weighted satisfaction minus 0.15 per unit-km. All usable stock is considered; higher-risk recipients take priority when floors are infeasible."
+            "Two-stage integer min-cost flow: prioritize a 25% demand floor (at least one unit) per category where feasible, then maximize risk-weighted satisfaction minus 0.15 per unit-km. All usable stock is considered; risk and distance jointly determine assignments when floors are infeasible."
             if method == "optimized"
             else "Risk-unaware baseline: one unit per shelter per round, supplied by the nearest available warehouse."
         ),

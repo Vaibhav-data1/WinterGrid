@@ -80,3 +80,45 @@ def test_dynamo_conditional_commit_and_stale_rejection():
         with pytest.raises(Conflict, match="stale"):
             repo.mutate(lambda s: commit(s, 0, "optimized"))
         stub.assert_no_pending_responses()
+
+
+def test_dynamo_successful_write_conserves_stock_and_creates_missions():
+    t = table()
+    repo = DynamoRepository("wintergrid-test", t)
+    initial = seed()
+    with Stubber(t.meta.client) as stub:
+        stub.add_response(
+            "get_item",
+            {
+                "Item": {
+                    "pk": {"S": "STATE"},
+                    "version": {"N": "0"},
+                    "data": {"S": initial.model_dump_json()},
+                }
+            },
+            {
+                "TableName": "wintergrid-test",
+                "Key": {"pk": "STATE"},
+                "ConsistentRead": True,
+            },
+        )
+        stub.add_response(
+            "put_item",
+            {},
+            {
+                "TableName": "wintergrid-test",
+                "Item": ANY,
+                "ConditionExpression": "#v = :old",
+                "ExpressionAttributeNames": {"#v": "version"},
+                "ExpressionAttributeValues": {":old": 0},
+            },
+        )
+
+        def apply(state):
+            result = commit(state, 0, "optimized")
+            assert sum(sum(w.stock.values()) for w in state.warehouses) == 0
+            assert sum(sum(m.items.values()) for m in state.missions) == 1350
+            return result
+
+        assert repo.mutate(apply)["allocated"] == 1350
+        stub.assert_no_pending_responses()

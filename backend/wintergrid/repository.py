@@ -2,6 +2,7 @@
 
 import os
 import sqlite3
+from contextlib import contextmanager
 from pathlib import Path
 from .models import State
 from .demo import seed
@@ -29,8 +30,14 @@ class SQLiteRepository:
                 (seed().model_dump_json(),),
             )
 
+    @contextmanager
     def connect(self):
-        return sqlite3.connect(self.path, timeout=15)
+        connection = sqlite3.connect(self.path, timeout=15)
+        try:
+            with connection:
+                yield connection
+        finally:
+            connection.close()
 
     def read(self):
         with self.connect() as con:

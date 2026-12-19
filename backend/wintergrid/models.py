@@ -77,6 +77,7 @@ class State(BaseModel):
     missions: list[Mission] = Field(default_factory=list)
     allocations: list[dict] = Field(default_factory=list)
     donations: list[dict] = Field(default_factory=list)
+    mutation_receipts: dict[str, dict] = Field(default_factory=dict)
 
 
 class Scenario(BaseModel):
