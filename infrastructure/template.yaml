@@ -1,0 +1,88 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Transform: AWS::Serverless-2016-10-31
+Description: WinterGrid demonstration API and conditional state persistence. Deployment incurs AWS charges.
+Parameters:
+  FrontendOrigin:
+    Type: String
+    Description: Exact HTTPS Amplify frontend origin, without trailing slash
+    AllowedPattern: 'https://[a-zA-Z0-9.-]+'
+  OperatorApiKey:
+    Type: String
+    NoEcho: true
+    MinLength: 32
+    Description: Shared operator key for the controlled demo. Use a random value; do not embed in frontend.
+Globals:
+  Function:
+    Runtime: python3.12
+    Architectures: [x86_64]
+    MemorySize: 512
+    Timeout: 30
+Resources:
+  StateTable:
+    Type: AWS::DynamoDB::Table
+    DeletionPolicy: Retain
+    UpdateReplacePolicy: Retain
+    Properties:
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - AttributeName: pk
+          AttributeType: S
+      KeySchema:
+        - AttributeName: pk
+          KeyType: HASH
+      SSESpecification:
+        SSEEnabled: true
+      PointInTimeRecoverySpecification:
+        PointInTimeRecoveryEnabled: true
+  HttpApi:
+    Type: AWS::Serverless::HttpApi
+    Properties:
+      StageName: '$default'
+      CorsConfiguration:
+        AllowOrigins: [!Ref FrontendOrigin]
+        AllowHeaders: [Content-Type, X-API-Key]
+        AllowMethods: [GET, POST, PATCH, OPTIONS]
+      DefaultRouteSettings:
+        ThrottlingBurstLimit: 10
+        ThrottlingRateLimit: 5
+  ApiFunction:
+    Type: AWS::Serverless::Function
+    Metadata:
+      BuildMethod: makefile
+    Properties:
+      CodeUri: ../backend/
+      Handler: wintergrid.api.handler
+      Environment:
+        Variables:
+          WINTERGRID_REPOSITORY: dynamodb
+          WINTERGRID_TABLE: !Ref StateTable
+          WINTERGRID_CORS: !Ref FrontendOrigin
+          WINTERGRID_API_KEY: !Ref OperatorApiKey
+      Policies:
+        - Version: '2012-10-17'
+          Statement:
+            - Effect: Allow
+              Action: [dynamodb:GetItem, dynamodb:PutItem]
+              Resource: !GetAtt StateTable.Arn
+              Condition:
+                ForAllValues:StringEquals:
+                  dynamodb:LeadingKeys: [STATE]
+      Events:
+        Root:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref HttpApi
+            Path: /
+            Method: ANY
+        Proxy:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref HttpApi
+            Path: /{proxy+}
+            Method: ANY
+Outputs:
+  ApiUrl:
+    Description: Set as VITE_API_URL in Amplify, without a trailing slash
+    Value: !Sub 'https://${HttpApi}.execute-api.${AWS::Region}.${AWS::URLSuffix}'
+  StateTableName:
+    Value: !Ref StateTable

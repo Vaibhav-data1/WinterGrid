@@ -221,3 +221,24 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# WinterGrid generated/local files
+node_modules/
+frontend/dist/
+*.tsbuildinfo
+backend/data/
+backend/.venv/
+.aws-sam/
+playwright-report/
+frontend/test-results/
+samconfig.toml
+
+# Local secrets and alternate development databases
+.env.*
+!.env.example
+.aws/
+*.pem
+*.key
+*.sqlite3
+*.sqlite3-wal
+*.sqlite3-shm
