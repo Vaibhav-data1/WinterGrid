@@ -17,33 +17,31 @@ import {
   CartesianGrid,
   Legend,
 } from "recharts";
-import {
-  Snowflake,
-  LayoutDashboard,
-  Map,
-  Boxes,
-  FlaskConical,
-  Truck,
-  ArrowUpRight,
-  ArrowRight,
-  RefreshCw,
-  CloudSun,
-  ShieldCheck,
-  ChevronRight,
-  AlertTriangle,
-  Users,
-  Package,
-  Building2,
-  Check,
-  Download,
-  X,
-  LocateFixed,
-  Info,
-  Menu,
-  Activity,
-  Plus,
-  CheckCircle2,
-} from "lucide-react";
+import Snowflake from "lucide-react/dist/esm/icons/snowflake.js";
+import LayoutDashboard from "lucide-react/dist/esm/icons/layout-dashboard.js";
+import Map from "lucide-react/dist/esm/icons/map.js";
+import Boxes from "lucide-react/dist/esm/icons/boxes.js";
+import FlaskConical from "lucide-react/dist/esm/icons/flask-conical.js";
+import Truck from "lucide-react/dist/esm/icons/truck.js";
+import ArrowUpRight from "lucide-react/dist/esm/icons/arrow-up-right.js";
+import ArrowRight from "lucide-react/dist/esm/icons/arrow-right.js";
+import RefreshCw from "lucide-react/dist/esm/icons/refresh-cw.js";
+import CloudSun from "lucide-react/dist/esm/icons/cloud-sun.js";
+import ShieldCheck from "lucide-react/dist/esm/icons/shield-check.js";
+import ChevronRight from "lucide-react/dist/esm/icons/chevron-right.js";
+import AlertTriangle from "lucide-react/dist/esm/icons/triangle-alert.js";
+import Users from "lucide-react/dist/esm/icons/users.js";
+import Package from "lucide-react/dist/esm/icons/package.js";
+import Building2 from "lucide-react/dist/esm/icons/building-2.js";
+import Check from "lucide-react/dist/esm/icons/check.js";
+import Download from "lucide-react/dist/esm/icons/download.js";
+import X from "lucide-react/dist/esm/icons/x.js";
+import LocateFixed from "lucide-react/dist/esm/icons/locate-fixed.js";
+import Info from "lucide-react/dist/esm/icons/info.js";
+import Menu from "lucide-react/dist/esm/icons/menu.js";
+import Activity from "lucide-react/dist/esm/icons/activity.js";
+import Plus from "lucide-react/dist/esm/icons/plus.js";
+import CheckCircle2 from "lucide-react/dist/esm/icons/circle-check.js";
 import type { LucideIcon } from "lucide-react";
 import { api, setKey } from "./api";
 import type { Analysis, ScenarioResult, Resource, Plan } from "./types";
