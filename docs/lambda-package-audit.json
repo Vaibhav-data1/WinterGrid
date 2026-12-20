@@ -1,0 +1,11 @@
+{
+  "uncompressed_bytes": 44235649,
+  "zip_bytes": 24546004,
+  "files": 4151,
+  "native_elf_x86_64": [
+    "pydantic_core/_pydantic_core.cpython-312-x86_64-linux-gnu.so"
+  ],
+  "bytecode_files": 0,
+  "target": "Python 3.12 Linux x86_64",
+  "live_lambda_invocation": false
+}

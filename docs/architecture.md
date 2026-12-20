@@ -36,6 +36,8 @@ NetworkX min-cost flow avoids native OR-Tools dependencies for this 12-shelter p
 
 Each network is one JSON aggregate. SQLite uses `BEGIN IMMEDIATE`; DynamoDB uses strongly consistent reads and `PutItem` conditioned on the prior version. The condition protects **all** warehouse decrements, outstanding-request reductions, allocation records and new missions in one write. The first initializer uses `attribute_not_exists(pk)`. Failed mutations leave no partially decremented inventory.
 
+Donation/request Idempotency-Key receipts are stored in the same aggregate transaction, bounded to the last 100 keyed inventory mutations. A replay returns the saved result without another stock/demand change (state version can still advance); payload/key conflicts return 409. Unkeyed and evicted keys are not protected.
+
 A commit supplies only a version and method. The server regenerates the real-state plan, so clients cannot submit forged movements or persist scenario allocations. After another write, a stale version returns 409. Donations and mission changes may retry on DynamoDB conflicts; plan commits recheck their original version and reject stale plans.
 
 This design is deliberate for the small demo, not a scalable inventory ledger. DynamoDB has a 400 KB item limit; writes are stopped before 380 KB of JSON. A real rollout should migrate to per-warehouse/category inventory, plan and mission items, DynamoDB transactions and bounded/paginated history. Do not silently truncate history.

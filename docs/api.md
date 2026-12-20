@@ -31,7 +31,9 @@ Example isolated scenario:
 
 Bounds: temperature drop 0–30°C; demand increase 0–200%; shortage 0–100%; donation quantity 0–100,000. Unknown scenario warehouse IDs fail validation at the domain boundary. A donation greater than zero needs a valid target warehouse. Simulations do not persist or increment the version.
 
-A commit contains **no client-supplied movements**. It checks the version, recomputes against real state and atomically applies the constrained plan. Do not automatically retry a stale commit: refresh and let the operator review the new plan. Donation/request endpoints are not idempotent; a repeated successful request records another contribution/request. An uncertain network response must be reconciled against the ledger/current state before retrying.
+Donation/request callers can send `Idempotency-Key` (8–80 ASCII letters/digits/hyphen/underscore). Matching replays return the original result without changing inventory again; mismatched reuse returns 409. Receipts are retained for the last 100 keyed inventory writes and may advance state version on replay. The browser retains uncertain request keys in memory until a complete success response; a reload loses that memory. See [configuration](required-configuration.md).
+
+A commit contains **no client-supplied movements**. It checks the version, recomputes against real state and atomically applies the constrained plan. Do not automatically retry a stale commit: refresh and let the operator review the new plan. Unkeyed donation/request calls and evicted old keys are not replay-protected; a repeated request can record another contribution/request. An uncertain network response must be reconciled against the ledger/current state before retrying.
 
 Mission transitions: pending → claimed → in-transit → delivered. A pending mission can be claimed once. Subsequent transitions require the same volunteer name. This name-based check is for demonstration, not authentication; an authenticated shared-key operator can impersonate a name. Real systems require server-verified individual identities.
 

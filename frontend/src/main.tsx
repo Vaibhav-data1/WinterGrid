@@ -91,8 +91,10 @@ function App() {
     setError("");
     try {
       setData(await api<Analysis>("/analysis"));
+      return true;
     } catch (e) {
       setError((e as Error).message);
+      return false;
     } finally {
       setBusy(false);
     }
@@ -121,7 +123,14 @@ function App() {
     setError("");
     try {
       await api(path, verb, body);
-      await load();
+      const refreshed = await load();
+      if (!refreshed) {
+        setData(null);
+        setError(
+          "Operation saved, but dashboard refresh failed. Reconnect to reload data; do not resubmit the saved operation.",
+        );
+        return false;
+      }
       setToast("Operation saved. Dashboard updated.");
       return true;
     } catch (e) {
@@ -782,7 +791,7 @@ function App() {
           </section>
         </div>
       )}
-      {confirm && (
+      {confirm && data && plan && (
         <div className="modal-backdrop">
           <section
             className="modal compact"

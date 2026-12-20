@@ -131,3 +131,27 @@ def find(items, identity):
     if item is None:
         raise NotFound("Location or mission not found")
     return item
+
+
+def once(state: State, key: str | None, operation: str, payload: dict, apply):
+    """Bounded replay protection, persisted in the same inventory transaction.
+
+    The last 100 keyed inventory mutations are retained; callers must not reuse
+    keys for different operations. Unkeyed requests preserve legacy semantics.
+    """
+    if not key:
+        return apply(state)
+    receipt = state.mutation_receipts.get(key)
+    if receipt:
+        if receipt["operation"] != operation or receipt["payload"] != payload:
+            raise Conflict("Idempotency key was already used for a different request")
+        return receipt["response"]
+    result = apply(state)
+    state.mutation_receipts[key] = {
+        "operation": operation,
+        "payload": payload,
+        "response": result,
+    }
+    while len(state.mutation_receipts) > 100:
+        del state.mutation_receipts[next(iter(state.mutation_receipts))]
+    return result

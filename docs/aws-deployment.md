@@ -1,6 +1,6 @@
 # AWS deployment (manual; incurs charges)
 
-No resources have been deployed. Local tests do not establish live AWS behavior. The template is validated and the Lambda artifact can be built without credentials. Deployment requires an explicitly authorized AWS account, AWS CLI v2, SAM CLI, Python 3.12, GNU Make, and an appropriate deployer role. For Windows use WSL2 for the Make-based SAM build, or another Linux CI runner; the local application itself runs in PowerShell.
+No resources have been deployed. Local tests do not establish live AWS behavior. The template is validated and the Lambda artifact can be built without credentials. Deployment requires an explicitly authorized AWS account, AWS CLI v2, SAM CLI, Python 3.12, GNU Make, and an appropriate deployer role. For Windows use SAM’s Linux container build with Docker Desktop: the Makefile executes inside the container. Follow the [complete Windows 11 walkthrough](windows-deployment.md); Windows/container execution remains an owner verification step.
 
 ## Infrastructure
 
@@ -17,7 +17,7 @@ sam validate --lint --template-file infrastructure/template.yaml --region ap-sou
 sam build --template-file infrastructure/template.yaml
 ```
 
-The custom Makefile installs **hash-verified**, pinned production dependencies from `backend/requirements.txt`, then copies the backend package. It does not copy the local SQLite database. Build on Python 3.12 Linux x86_64, matching the Lambda target. Other hosts can use `sam build --use-container --template-file infrastructure/template.yaml` with Docker, but that path was not exercised here. To refresh the export intentionally after a dependency change:
+The custom Makefile installs **hash-verified**, binary-only CPython 3.12 Linux x86_64 pinned production dependencies from `backend/requirements.txt`, then copies the backend package. It does not copy the local SQLite database. Build on Python 3.12 Linux x86_64, matching the Lambda target. Other hosts can use `sam build --use-container --template-file infrastructure/template.yaml` with Docker, but that path was not exercised here. To refresh the export intentionally after a dependency change:
 
 ```bash
 uv export --project backend --frozen --no-dev --no-emit-project -o backend/requirements.txt
@@ -64,3 +64,5 @@ No cloud credentials were needed or used for unit tests. DynamoDB's conditional 
 Lambda, API Gateway, DynamoDB, backups, CloudWatch, artifact S3 and Amplify can incur charges; free-tier eligibility is account-specific. The table uses on-demand billing. Set an account budget and monitor before a public demo. Shared-key authentication alone is not adequate for a public production deployment.
 
 After preserving required data, `sam delete --stack-name wintergrid-demo --region ap-south-1` removes the stack after confirmation. The DynamoDB table is retained intentionally and continues to incur storage/backup costs until an authorized owner deletes it. Amplify and SAM artifact buckets may require separate cleanup. Never delete retained data automatically.
+
+Detailed [AWS cost assumptions](aws-costs.md), [configuration](required-configuration.md) and [pre-production verdict](preproduction-audit.md) supersede any assumption of production readiness.
