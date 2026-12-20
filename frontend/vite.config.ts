@@ -5,6 +5,7 @@ export default defineConfig({
   plugins: [react(), tailwindcss()],
   build: {
     rollupOptions: {
+      maxParallelFileOps: 32,
       output: {
         manualChunks: {
           charts: ["recharts"],
